@@ -1,0 +1,3 @@
+const test=require('node:test');const assert=require('node:assert/strict');const {byteRange}=require('../electron/stream.cjs');
+test('video byte ranges support seeking and suffix reads',()=>{assert.deepEqual(byteRange('bytes=100-',1000),{start:100,end:999});assert.deepEqual(byteRange('bytes=10-19',1000),{start:10,end:19});assert.deepEqual(byteRange('bytes=-50',1000),{start:950,end:999});assert.deepEqual(byteRange('bytes=990-2000',1000),{start:990,end:999});assert.equal(byteRange(null,1000),null);});
+test('invalid or multiple ranges cannot read outside the imported file',()=>{for(const range of ['bytes=1000-','bytes=9-1','bytes=-0','bytes=1-2,3-4','bytes=-','other=1-2','bytes=9007199254740992-'])assert.equal(byteRange(range,1000),false);});

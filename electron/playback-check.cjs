@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict');
+module.exports=async({window,output})=>{
+ const js=code=>window.webContents.executeJavaScript(code),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ window.show();window.focus();
+ await js(`libraryView='all';const source=items.find(i=>i.type==='video'&&!i.virtualClip);source.status='pending';source.hasVirtualClips=false;source.segments=[{start:1,end:3}];items=items.filter(i=>!i.virtualClip);render();selectItem(source.id);`);
+ for(let n=0;n<60&&!await js("$('preview').querySelector('video')?.readyState>=2");n++)await wait(100);
+ assert(await js("!$('preview').querySelector('video').controls"),'Source should use shared timeline');
+ await js('confirmSegments()');
+ for(let n=0;n<60&&!await js("selected()?.virtualClip&&$('preview').querySelector('video')?.readyState>=2&&!$('preview').querySelector('video').paused");n++)await wait(100);
+ assert(await js("selected()?.virtualClip&&!$('preview').querySelector('video').paused"),'Clip should autoplay');
+ assert(await js("Number($('timelineRuler').getAttribute('aria-valuemax'))===2"),'Clip timeline should use clip duration');
+ await js("$('preview').querySelector('video').pause();$('timelineRuler').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));");await wait(100);
+ assert(await js("Math.abs($('preview').querySelector('video').currentTime-1)<.05"),'Clip zero should seek to source offset');
+ await wait(400);
+ const drag=await js(`(()=>{const h=document.querySelector('.timeline-playhead').getBoundingClientRect(),r=$('timelineRuler').getBoundingClientRect();return {x:Math.round(h.x+h.width/2),y:Math.round(h.y+8),target:Math.round(r.x+r.width/2)};})()`);
+ window.webContents.sendInputEvent({type:'mouseMove',x:drag.x,y:drag.y});
+ window.webContents.sendInputEvent({type:'mouseDown',x:drag.x,y:drag.y,button:'left',clickCount:1});
+ window.webContents.sendInputEvent({type:'mouseMove',x:drag.target,y:drag.y,modifiers:['leftButtonDown']});
+ window.webContents.sendInputEvent({type:'mouseUp',x:drag.target,y:drag.y,button:'left',clickCount:1});await wait(150);
+ assert(await js("Math.abs($('preview').querySelector('video').currentTime-2)<.15&&selected().segments.length===0"),'Dragging playhead should seek without creating a cut');
+ if(output)await require('node:fs/promises').writeFile(require('node:path').join(output,'unified-playback.png'),(await window.webContents.capturePage()).toPNG());
+ await js("$('timelineRuler').dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));");await wait(100);
+ assert(await js("Math.abs($('preview').querySelector('video').currentTime-3)<.05"));
+ await js('togglePlayback()');await wait(200);
+ assert(await js("!$('preview').querySelector('video').paused&&$('preview').querySelector('video').currentTime<2"),'Replay should restart at clip start');
+ await js("$('videoMute').click();$('videoVolume').value=.35;$('videoVolume').dispatchEvent(new Event('input'));");
+ assert(await js("!$('preview').querySelector('video').muted&&Math.abs($('preview').querySelector('video').volume-.35)<.01"));
+ await js("$('sourceButton').click()");
+ for(let n=0;n<60&&!await js("$('preview').querySelector('video')?.readyState>=2");n++)await wait(100);
+ assert(await js("!$('preview').querySelector('video').controls&&Number($('timelineRuler').getAttribute('aria-valuemax'))>=5.9"));
+ await js("$('sourceButton').click()");
+ for(let n=0;n<60&&!await js("$('preview').querySelector('video')?.readyState>=2");n++)await wait(100);
+ for(let n=0;n<60&&!await js("$('preview').querySelector('video').paused&&$('preview').querySelector('video').currentTime>=2.95");n++)await wait(100);
+
+ assert(await js("$('preview').querySelector('video').paused&&Math.abs($('preview').querySelector('video').currentTime-3)<.05"),'Clip should stop at its boundary');
+ return {sharedTimeline:true,clipAutoplay:true,relativeClipTime:true,seekAndReplay:true,audioControls:true,sourceAndClipNavigation:true,boundedPlayback:true};
+};

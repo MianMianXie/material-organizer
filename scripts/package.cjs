@@ -1,0 +1,8 @@
+const path=require('node:path');
+(async()=>{
+ const fs=require('node:fs/promises');const root=path.join(__dirname,'..');const tools=path.join(root,'.build','media-tools');await fs.mkdir(tools,{recursive:true});const source=path.join(root,'downloads','LosslessCut','resources');
+ for(const name of await fs.readdir(source))if(name.endsWith('.dll')||['ffmpeg.exe','ffprobe.exe'].includes(name))await fs.copyFile(path.join(source,name),path.join(tools,name));
+ const excluded=new Set(['downloads','desktop','dist','release','tests','scripts','node_modules','.git','.build','.test-profile','.electron-cache','test-output','软件','归档','文档','整理记录']);
+ const ignore=file=>{const parts=file.split(String.fromCharCode(92)).join('/').split('/').filter(Boolean);const first=parts[0]||'';return excluded.has(first)||first.startsWith('release')||first.endsWith('.lnk')||first.endsWith('.log')||first.startsWith('Shiguang')&&first.endsWith('.exe')||first.startsWith('整理记录.')||first==='启动.cmd';};
+ const localZip=path.join(root,'.electron-cache');const {packager}=await import('@electron/packager');const outputs=await packager({dir:root,out:path.join(root,process.env.MATERIAL_RELEASE_DIR||'软件'),name:'MaterialOrganizer',executableName:'MaterialOrganizer',platform:'win32',arch:'x64',asar:true,overwrite:true,...(require('node:fs').existsSync(path.join(localZip,'electron-v45.7.0-win32-x64.zip'))?{electronZipDir:localZip}:{}),download:{mirrorOptions:{mirror:'https://npmmirror.com/mirrors/electron/'}},extraResource:[tools],ignore,prune:true});console.log(outputs.join('\n'));
+})().catch(e=>{console.error(e);process.exitCode=1;});

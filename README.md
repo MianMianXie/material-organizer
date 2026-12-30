@@ -4,7 +4,7 @@
 
 ## 下载使用
 
-在 [Releases 下载页](https://github.com/hallynight/material-organizer/releases) 下载 Windows 分享版 ZIP，完整解压后运行 `MaterialOrganizer.exe`。请保留解压目录中的全部文件，无需安装 Node.js。
+在 [Releases 下载页](https://github.com/MianMianXie/material-organizer/releases) 下载 Windows 分享版 ZIP，完整解压后运行 `MaterialOrganizer.exe`。请保留解压目录中的全部文件，无需安装 Node.js。
 
 ## 功能
 

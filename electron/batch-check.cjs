@@ -18,9 +18,8 @@ module.exports=async({window,output})=>{
  assert(result.exitButton&&result.bulkReject);
  assert(await js("$('batchSelectionBar').closest('.batch-pill')!==null"));
  await js('window.pillSelection=[...batchIds];endBatch()');await new Promise(r=>setTimeout(r,300));
- await js(`beginBatch();for(const id of window.pillSelection)batchIds.add(id);updateBatchUi()`);
- const fits=await js(`(()=>{const bar=$('batchSelectionBar').closest('.batch-pill').getBoundingClientRect(),filter=$('statusFilter').getBoundingClientRect(),tools=document.querySelector('.library-tools').getBoundingClientRect();return bar.top>=filter.bottom&&bar.left>=tools.left&&bar.right<=tools.right;})()`);
- assert(fits,'Selection toolbar must reserve its own row inside the library');
+ const capsule=await js(`(async()=>{const button=$('batchSelectToggle'),pill=button.closest('.batch-pill'),before=button.getBoundingClientRect(),collapsed=pill.getBoundingClientRect().width;beginBatch();for(const id of window.pillSelection)batchIds.add(id);updateBatchUi();let drift=0;const started=performance.now();do{await new Promise(requestAnimationFrame);const current=button.getBoundingClientRect();drift=Math.max(drift,Math.abs(current.x-before.x),Math.abs(current.y-before.y));}while(performance.now()-started<320);return {drift,collapsed,expanded:pill.getBoundingClientRect().width};})()`);
+ assert(capsule.drift<1,'Multiselect toggle must remain anchored');assert(capsule.expanded>capsule.collapsed,'Capsule should expand from original button');
  await fs.writeFile(path.join(output,'batch-pill.png'),(await window.webContents.capturePage()).toPNG());
  await js("$('grid').dispatchEvent(new MouseEvent('click',{bubbles:true}))");assert.equal(await js('batchMode'),false);assert.equal(await js('batchIds.size'),0);
 await fs.writeFile(path.join(output,'batch-selection.png'),(await window.webContents.capturePage()).toPNG());return result;

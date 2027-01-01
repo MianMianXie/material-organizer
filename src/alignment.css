@@ -1,0 +1,143 @@
+/* Shared alignment for the existing editing workspace. */
+.library-tools{padding:12px 12px 8px}
+.library-tools .library-title{min-height:28px;margin-bottom:8px;gap:8px}
+.library-title h2,.inspector .selection-title h2{font-size:13px;line-height:20px;font-weight:600}
+.layout-actions{align-items:center;gap:8px}
+.library-tools .top-actions{gap:6px;margin-bottom:8px}
+.library-tools .top-actions button,.library-tools .top-actions #quickReviewButton{height:28px;min-height:28px;padding:4px 9px;line-height:18px;border-radius:6px}
+.library-tools .top-actions .search{height:28px;padding:4px 8px}
+.library-tools .folder-navigation{min-height:28px;gap:8px;margin-bottom:8px}
+.folder-navigation>button{height:26px;min-height:26px;padding:3px 8px;line-height:18px}
+.folder-navigation #folderLocation{line-height:20px;font-weight:500}
+.library-filter-tools{gap:8px}
+.library-filter-tools .tabs{align-items:center;gap:2px}
+.library-filter-tools .tabs button{height:28px;min-height:28px;padding:4px 9px;line-height:18px}
+.library-filter-tools .library-filter-row{gap:8px;min-height:28px}
+.library-filter-row #statusFilter{height:28px;min-height:28px;padding:3px 8px;line-height:20px;border-radius:6px}
+.counts,#librarySummary,.save-state{font-variant-numeric:tabular-nums}
+.library-filter-row .counts{line-height:20px}
+.library-footer{min-height:52px;padding:8px 12px;gap:8px}
+.library-footer .library-footer-actions{gap:6px}
+.library-footer .library-footer-actions button{min-height:28px;padding:4px 8px;line-height:18px}
+.inspector{padding:0 12px}
+.inspector .selection-head{padding:12px 0;gap:4px;min-height:68px}
+.inspector .selection-title{min-height:28px;gap:8px;align-items:center}
+.inspector .selection-title #exitEditingButton{height:26px;padding:3px 8px;line-height:18px;white-space:nowrap}
+.inspector .selection-details{gap:4px 12px;line-height:16px}
+.inspector>.app-bottom{padding:0;margin-top:8px}
+.inspector .timeline{padding:0 0 12px}
+.inspector .timeline-heading{height:28px;gap:8px;line-height:18px}
+#timelineClock{margin-left:8px}
+.inspector .timeline-ruler,.inspector .timeline-track{margin-left:0;margin-right:0}
+.inspector .mark-row{gap:8px;align-items:center;padding-bottom:8px}
+.inspector .mark-row>button{min-height:28px;padding:4px 10px;line-height:18px;border-radius:6px}
+.inspector .mark-row #videoVolume{height:28px;flex:0 0 72px;margin:0}
+.inspector .segments{padding-top:0;gap:6px}
+.inspector .bottom-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-height:52px;padding:8px 0;gap:8px}
+.inspector .selection-controls{grid-column:2;justify-self:center;flex:none;gap:8px}
+.inspector .bottom-actions{grid-column:3;justify-self:end;min-width:0;gap:8px}
+.inspector .bottom-actions button,.inspector .bottom-actions #sourceButton{min-height:28px;padding:4px 10px;line-height:18px;white-space:nowrap}
+.inspector .selection-controls>button{min-width:30px;min-height:30px;padding:4px 8px;line-height:20px}
+.inspector .segmented button{min-height:30px;padding:4px 12px;line-height:20px}
+.reject-drawer header{padding:12px 12px 12px 36px;gap:8px}
+.reject-drawer header strong{line-height:20px}
+.reject-drawer header p{margin-top:4px;line-height:16px}
+.reject-drawer .drawer-list{padding:12px 12px 12px 36px;gap:10px}
+.reject-drawer footer{padding:10px 12px 10px 36px;min-height:52px}
+.reject-drawer footer button{min-height:28px;padding:4px 8px;line-height:18px}
+.folders-empty span,.empty-preview p{color:#959dab}
+.quick-review .inspector{padding:0 12px}
+.quick-review .quick-review-bar{min-height:48px;padding:8px 0;gap:8px 12px}
+.quick-review .quick-review-bar>button{min-height:28px;padding:4px 10px;line-height:18px}
+.quick-review .inspector .selection-head{padding:8px 0;min-height:60px}
+.quick-review .inspector .bottom-row{min-height:64px;padding:10px 0}
+.quick-review .inspector .segmented button{min-height:42px;padding:8px 18px;line-height:24px}
+@container(max-width:620px){
+ .inspector .bottom-row{grid-template-columns:minmax(0,1fr) auto}
+ .inspector .selection-controls{grid-column:1}
+ .inspector .bottom-actions{grid-column:2}
+ .inspector .segmented button{padding:4px 8px}
+}
+@container(max-width:380px){
+ .inspector .bottom-row{grid-template-columns:minmax(0,1fr)}
+ .inspector .selection-controls{grid-column:1;gap:6px}
+ .inspector .bottom-actions{grid-column:1;justify-self:center}
+ .inspector .selection-details{column-gap:8px}
+}
+
+#librarySummary,.library-footer .save-state{color:#9aa3af;font-size:10px}
+
+
+
+
+/* Toolbar changes from the annotated reference. */
+.library-title .layout-actions:empty{display:none}
+.icon-button svg,#videoMute svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.library-tools .top-actions #settingsButton{width:28px;padding:5px;display:grid;place-items:center;flex:none}
+.library-tools .top-actions .search{flex:0 1 180px;min-width:80px}
+.library-filter-row #showAllMaterials{height:28px;min-height:28px;padding:4px 8px;line-height:18px;white-space:nowrap;font-size:10px}
+.inspector .video-audio-controls{order:4;display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.inspector .video-audio-controls #videoMute{display:grid;place-items:center;width:28px;min-height:28px;padding:5px;border-radius:6px}
+.inspector .mark-row .segments{order:5}
+#settingsDialog,#exportMenuDialog{width:440px;padding:20px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;border-bottom:1px solid #ffffff0c}
+.settings-row:last-child{border-bottom:0;padding-bottom:0}
+.settings-row strong{font-size:12px;font-weight:500}
+.settings-row p{font-size:11px;line-height:1.6;color:#9ba4b2;margin-top:5px}
+.settings-row select{flex:none;padding:7px 9px;border:1px solid #454b56;border-radius:6px;font-size:11px}
+#settingsLayout{flex:none}
+#settingsLayout .layout-toggle{min-height:28px;padding:4px 10px!important;border:1px solid #454b56;background:#2b313b}
+.export-options{display:grid;gap:8px;margin-top:16px}
+.export-options>button{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px;border-radius:7px}
+.export-options span{font-size:12px;font-weight:500}
+.export-options small{font-size:11px;color:#9ba4b2;line-height:1.6}
+
+.library-tools .top-actions .search{flex:1 1 80px;max-width:180px;min-width:80px;width:auto}
+
+/* Quick review uses playback controls without edit actions. */
+.quick-review .timeline-bands,.quick-review .timeline-empty,.quick-review .timeline-draft,.quick-review #newTimelineSegment,.quick-review #confirmSegments,.quick-review #exportClipsButton,.quick-review #segments{display:none!important}
+.quick-review .timeline-track{height:12px!important;cursor:pointer}
+.quick-review .timeline-playhead{cursor:ew-resize}
+.quick-review .inspector .mark-row{padding-bottom:4px}
+.quick-review .timeline-heading{height:24px}
+.quick-review .timeline{padding-bottom:8px}
+
+.timeline-progress{display:none;position:absolute;inset:0;transform-origin:left center;background:#8eaacb60;pointer-events:none}
+.timeline.playback-only .timeline-progress{display:block}
+
+.preview-stage{position:relative;display:flex;flex:1;min-height:140px;min-width:0;overflow:hidden;border-radius:7px}
+.preview-stage>.preview{min-height:0;flex:1}
+.quick-review .preview-stage{min-height:0}
+.quick-review .review-player-overlay{position:absolute;inset:auto 0 0;z-index:12;padding:44px 14px 12px;margin:0;background:linear-gradient(transparent,rgba(10,12,17,.82) 42%,rgba(10,12,17,.96));opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity 140ms ease,transform 160ms cubic-bezier(.4,0,1,1)}
+.quick-review .review-player-overlay.controls-visible{opacity:1;transform:translateY(0);pointer-events:auto;transition-duration:160ms,220ms;transition-timing-function:ease,cubic-bezier(.16,1,.3,1)}
+.quick-review .review-player-overlay .timeline{padding:0 0 10px}
+.quick-review .review-player-overlay .timeline-heading{position:absolute;bottom:12px;left:66px;height:28px;pointer-events:none}
+.quick-review .review-player-overlay .timeline-label{display:none}
+.quick-review .review-player-overlay #timelineClock{margin:0;color:#e1e7ef;font-size:11px}
+.quick-review .review-player-overlay .timeline-ruler{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.quick-review .review-player-overlay .timeline-track{height:8px!important;overflow:visible;background:#ffffff24;border-color:#ffffff16;border-radius:4px}
+.quick-review .review-player-overlay .timeline-progress{background:#a6c6f0a6;border-radius:3px}
+.quick-review .review-player-overlay .timeline-playhead{top:-3px;bottom:-3px}
+.quick-review .review-player-overlay .mark-row{padding:0;gap:10px;min-height:28px}
+.quick-review .review-player-overlay #playPause{min-width:40px}
+.quick-review .review-player-overlay .video-audio-controls{margin-left:auto}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion="full"]) .review-player-overlay{transition:none;transform:none}}
+
+/* Compact video player: a thin visual rail with a forgiving hit target. */
+.quick-review .review-player-overlay{padding:28px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.25) 45%,rgba(0,0,0,.76))}
+.quick-review .review-player-overlay .timeline{padding:0 0 4px}
+.quick-review .review-player-overlay .timeline-track{height:20px!important;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.quick-review .review-player-overlay .timeline-track::before{content:'';position:absolute;left:0;right:0;top:9px;height:3px;border-radius:2px;background:#ffffff40}
+.quick-review .review-player-overlay .timeline-progress{inset:9px 0 auto;height:3px;border-radius:2px;background:#e0ebfb;box-shadow:none}
+.quick-review .review-player-overlay .timeline-playhead{top:0;bottom:0;width:16px;margin-left:-8px;background:transparent}
+.quick-review .review-player-overlay .timeline-playhead::after{display:none}
+.quick-review .review-player-overlay .timeline-playhead::before{left:3px;top:5px;width:10px;height:10px;border:0;border-radius:50%;background:#fff;opacity:0;transform:scale(.4);transition:opacity 120ms ease,transform 160ms cubic-bezier(.16,1,.3,1)}
+.quick-review .review-player-overlay .timeline-track:hover .timeline-playhead::before,.quick-review .review-player-overlay .timeline-track:focus-within .timeline-playhead::before,.quick-review .review-player-overlay .timeline.seeking .timeline-playhead::before{opacity:1;transform:scale(1)}
+.quick-review .review-player-overlay #playPause,.quick-review .review-player-overlay #videoMute{width:32px;min-width:32px;height:28px;padding:6px;display:grid;place-items:center;border:0;background:transparent;box-shadow:none;color:#fff}
+.quick-review .review-player-overlay #playPause:hover,.quick-review .review-player-overlay #videoMute:hover{background:#ffffff18}
+.quick-review .review-player-overlay #playPause{font-size:0}
+.quick-review .review-player-overlay #playPause::before{content:'';display:block;width:12px;height:14px;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+.quick-review .review-player-overlay #playPause[data-playing="true"]::before{clip-path:none;background:linear-gradient(90deg,currentColor 0 35%,transparent 35% 65%,currentColor 65%)}
+.quick-review .review-player-overlay #videoVolume{appearance:none;background:transparent;border:0;box-shadow:none}
+.quick-review .review-player-overlay #videoVolume::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:#ffffff59}
+.quick-review .review-player-overlay #videoVolume::-webkit-slider-thumb{appearance:none;width:10px;height:10px;margin-top:-3.5px;border:0;border-radius:50%;background:#fff}

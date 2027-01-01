@@ -9,7 +9,7 @@ window.createVirtualLibrary=function({element,cardHTML,onSelect,isSelected,isBat
  function paint(node){const x=isSelected(node.button.dataset.id)?Math.min(node.x.position,maxCardX):node.x.position;const transform=`translate3d(${x.toFixed(2)}px,${node.y.position.toFixed(2)}px,0)`;if(node.transform!==transform){node.transform=transform;node.button.style.transform=transform;}}
  function tick(time){raf=0;const dt=previousTime===null?0:(time-previousTime)/1000;previousTime=time;let active=false;for(const node of nodes.values()){node.x.advance(dt);node.y.advance(dt);paint(node);active=active||node.x.active||node.y.active;}if(active&&!document.hidden)raf=requestAnimationFrame(tick);else previousTime=null;}
  function wake(){if(!raf&&!document.hidden){previousTime=null;raf=requestAnimationFrame(tick);}}
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=window.appMotion.reduced;
  function layout(force=false){
   const nextColumns=Math.max(1,Math.floor((element.clientWidth-24+gap)/(minimumCardWidth+gap)));
   const nextCardWidth=Math.max(1,(element.clientWidth-24-(nextColumns-1)*gap)/nextColumns);
@@ -40,7 +40,7 @@ window.createVirtualLibrary=function({element,cardHTML,onSelect,isSelected,isBat
    const signature=JSON.stringify([item.name,item.meta,item.thumb,item.duration,item.pair,item.virtualClip]);
    if(!node){const button=document.createElement('button');button.className='card';button.dataset.id=item.id;button.setAttribute('aria-label',item.name);button.title=item.name+'\n'+item.meta;button.onclick=event=>onSelect(item.id,event);button.querySelectorAll('img').forEach(img=>img.onerror=()=>img.remove());content.append(button);node={button,x:new DampedMotion(x,{duration:.28,bounce:.06,positionEpsilon:.1,velocityEpsilon:.5}),y:new DampedMotion(y,{duration:.28,bounce:.06,positionEpsilon:.1,velocityEpsilon:.5})};nodes.set(item.id,node);}
    else{node.x.targetTo(x);node.y.targetTo(y);if(reduced.matches){node.x.finish();node.y.finish();}}
-   if(node.signature!==signature){node.signature=signature;node.button.setAttribute('aria-label',item.name);node.button.title=item.name+'\n'+item.meta;node.button.innerHTML=cardHTML(item);node.button.querySelectorAll('img').forEach(img=>img.onerror=()=>img.remove());}
+   if(node.signature!==signature){node.signature=signature;node.button.setAttribute('aria-label',item.name);node.button.title=item.name+'\n'+item.meta;node.button.innerHTML=cardHTML(item);node.button.querySelectorAll('img').forEach(img=>{img.loading='eager';img.onerror=()=>img.remove();});}
    if(node.width!==cardWidth){node.width=cardWidth;node.button.style.width=cardWidth+'px';}decorate(node.button,item);paint(node);
   }
   for(const[id,node]of nodes)if(!needed.has(id)){node.button.remove();nodes.delete(id);}

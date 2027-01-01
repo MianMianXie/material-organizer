@@ -1,7 +1,7 @@
 'use strict';
 window.createAdaptivePanes=function({workspace,divider,hasSelection,isBusy}){
  let automatic=true,resizing=false,pending=null,timer=null,focus='library',raf=0,lastTime=null,drag=null,suspended=false,lastPointerInLibrary=false,lastSelection;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=window.appMotion.reduced;
  const spring=new DampedMotion(38,{duration:.32,bounce:.06,min:25,max:70});
  const toggle=document.createElement('button');toggle.className='text-button layout-toggle';toggle.textContent='自动布局';toggle.setAttribute('aria-pressed','true');toggle.title='移向素材栏或预览栏展开。拖动分隔线改为手动，双击恢复自动。';document.querySelector('.layout-actions').prepend(toggle);
  function paint(){const value=Math.max(25,Math.min(70,spring.position));workspace.style.gridTemplateColumns=`minmax(250px,${value.toFixed(4)}%) 9px minmax(0,1fr)`;divider.setAttribute('aria-valuenow',value.toFixed(2));}
@@ -10,7 +10,7 @@ window.createAdaptivePanes=function({workspace,divider,hasSelection,isBusy}){
  function resizeTo(value){spring.targetTo(value);wake();}
  function apply(){if(!automatic||resizing||isBusy())return;resizeTo(!hasSelection()||focus==='library'?70:32);}
  function cancel(){clearTimeout(timer);timer=null;pending=null;}
- function schedule(next){if(next===pending)return;cancel();pending=next;timer=setTimeout(()=>{focus=next;pending=null;apply();},160);}
+ function schedule(next){if(next===pending)return;cancel();if(next===focus)return;pending=next;timer=setTimeout(()=>{focus=next;pending=null;apply();},100);}
  workspace.addEventListener('pointermove',event=>{lastPointerInLibrary=!!event.target.closest('.library');if(!automatic||resizing||isBusy()||event.pointerType==='touch')return;const bounds=workspace.getBoundingClientRect(),x=(event.clientX-bounds.left)/bounds.width;if(lastPointerInLibrary&&x<.28)schedule('library');else if(event.target.closest('.inspector'))schedule('preview');else cancel();});
  workspace.addEventListener('pointerleave',cancel);
  document.querySelector('.library').addEventListener('wheel',()=>{if(automatic&&!resizing&&!isBusy())schedule('library');},{passive:true});

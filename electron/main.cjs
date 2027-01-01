@@ -2,7 +2,7 @@ const {app,BrowserWindow,ipcMain,dialog,protocol,net,nativeImage,nativeTheme,she
 const path=require('node:path');
 const fs=require('node:fs/promises');
 const {pathToFileURL}=require('node:url');
-const {scan,groupFiles,cleanRecord}=require('./catalog.cjs');
+const {folderId,scan,groupFiles,cleanRecord}=require('./catalog.cjs');
 const mediaTools=require('./media.cjs');
 const {exportPhotos}=require('./photo-export.cjs');
 let photoCatalog=new Map();
@@ -28,9 +28,11 @@ const thumbnails=createThumbnailService({directory:()=>path.join(app.getPath('us
 const thumbnail=file=>thumbnails.get(file);
 const finishThumbnails=()=>thumbnails.close();
 function trusted(event){if(event.senderFrame!==window?.webContents.mainFrame||event.senderFrame.url!==entry)throw Error('Untrusted frame');}
-async function importPaths(paths){
+async function importPaths(paths,{restoring=false}={}){
  const resolved=await resolveImportPaths(paths,file=>shell.readShortcutLink(file));
- const before=media.size,result=await scan(resolved.paths);result.warnings.unshift(...resolved.warnings);
+ const result=await scan(resolved.paths,{restoreRecords:restoring?recordData:undefined});
+ if(restoring){media.clear();indexedDirectories.clear();}
+ const before=media.size;result.warnings.unshift(...resolved.warnings);
  for(const file of result.files)media.set(file.id,file);
  for(const directory of result.directories)indexedDirectories.add(directory);
  const items=groupFiles([...media.values()]);
@@ -40,7 +42,7 @@ async function importPaths(paths){
  const byPath=new Map(items.map(item=>[media.get(item.displayId).path,item]));
  const originalPaths=new Set([...byPath.keys()].map(p=>splitLinks[p]?.sourcePath).filter(Boolean));
  const folders=new Map();
- const addFolder=(directory,importRoot=false)=>{const key=directory.toLowerCase();if(!folders.has(key))folders.set(key,{id:'folder-'+crypto.createHash('sha256').update(key).digest('hex').slice(0,20),name:path.basename(directory)||directory,path:directory,importRoot});else if(importRoot)folders.get(key).importRoot=true;};
+ const addFolder=(directory,importRoot=false)=>{const key=directory.toLowerCase();if(!folders.has(key))folders.set(key,{id:folderId(directory),name:path.basename(directory)||directory,path:directory,importRoot});else if(importRoot)folders.get(key).importRoot=true;};
  for(const directory of indexedDirectories)addFolder(directory);
  for(const root of new Set([...sessionPaths,...resolved.paths])){if(path.extname(root).toLowerCase()==='.lnk')continue;try{const stat=await fs.stat(root);addFolder(stat.isDirectory()?root:path.dirname(root),true);}catch{}}
 
@@ -66,7 +68,7 @@ function registerHandlers(){
   return {path:'',parent:null,entries:[...entries.values()]};
  });
 
- ipcMain.handle('catalog:restore',async event=>{trusted(event);try{const paths=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'session.json'),'utf8'));if(!Array.isArray(paths)||paths.some(p=>typeof p!=='string'||!path.isAbsolute(p)))return null;sessionPaths=paths;return paths.length?importPaths(paths):null;}catch{return null;}});
+ ipcMain.handle('catalog:restore',async event=>{trusted(event);try{const paths=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'session.json'),'utf8'));if(!Array.isArray(paths)||paths.some(p=>typeof p!=='string'||!path.isAbsolute(p)))return null;sessionPaths=paths;return paths.length?importPaths(paths,{restoring:true}):null;}catch{return null;}});
  ipcMain.handle('media:compress',async(event,request)=>{
   trusted(event);if(mediaJob)throw Error('已有媒体任务正在运行');if(!Array.isArray(request?.ids)||!request.ids.length||request.ids.length>5000)throw Error('请选择待压缩的视频');mediaTools.compressArgs('source','target',request.profile,request.bitrate);
   const files=[...new Set(request.ids)].map(id=>media.get(id));if(files.some(file=>!file||file.type!=='video'))throw Error('压缩列表包含无效素材');

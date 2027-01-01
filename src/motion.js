@@ -1,5 +1,15 @@
 'use strict';
 (function(root){
+ if(typeof document!=='undefined'){
+  const system=root.matchMedia('(prefers-reduced-motion: reduce)'),listeners=new Set();let mode='full';
+  try{if(localStorage.getItem('material-organizer-motion')==='system')mode='system';}catch{}
+  const preference={get matches(){return mode==='system'&&system.matches;},addEventListener(type,listener){if(type==='change')listeners.add(listener);},removeEventListener(type,listener){if(type==='change')listeners.delete(listener);}};
+  function paintPreference(){document.documentElement.dataset.motion=mode;}
+  function notify(){paintPreference();for(const listener of listeners)listener({matches:preference.matches});}
+  root.appMotion={reduced:preference,get mode(){return mode;},setMode(next,persist=true){mode=next==='system'?'system':'full';if(persist)try{localStorage.setItem('material-organizer-motion',mode);}catch{}notify();}};
+  system.addEventListener('change',notify);paintPreference();
+
+ }
  class Motion {
   constructor(position,{duration=.5,bounce=.16,min=-Infinity,max=Infinity,positionEpsilon=.003,velocityEpsilon=.025}={}){
    if(!Number.isFinite(position)||!Number.isFinite(duration)||duration<=0||!Number.isFinite(bounce)||bounce<0||bounce>.9)throw Error('Invalid motion parameters');

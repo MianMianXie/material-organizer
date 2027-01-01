@@ -1,6 +1,6 @@
 'use strict';
 window.createLibraryPanes=function({element,folders,media,divider,onInteraction=()=>{}}){
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=window.appMotion.reduced;
  const motion=new DampedMotion(150,{duration:.28,bounce:.04,positionEpsilon:.25,velocityEpsilon:1});
  let folderCount=0,mediaCount=0,key='',manual=false,ratio=.4,focus='balanced',raf=0,last=null,available=0,drag=null,timer=0,locked=false;
  function mixed(){return folderCount>0&&mediaCount>0;}

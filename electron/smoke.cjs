@@ -1,10 +1,30 @@
 const fs=require('node:fs/promises');const path=require('node:path');const assert=require('node:assert/strict');const tools=require('./media.cjs');
 module.exports=async({window,importPaths,mediaBinary,testRoot})=>{
+ if(process.argv.includes('--home-only')){
+  const run=code=>window.webContents.executeJavaScript(code);
+  const initial=await run("({page:homeNavigation.getCurrent(),visible:!document.getElementById('homeScreen').hidden,entries:document.querySelectorAll('.home-card').length})");
+  assert.equal(initial.page,'home');assert(initial.visible);assert.equal(initial.entries,4);
+  for(const id of ['filter','trim','color','edit']){
+   const state=await run(`(()=>{document.querySelector('.home-card[data-open="${id}"]').click();return {page:homeNavigation.getCurrent(),workspace:!document.querySelector('.workspace').inert,placeholder:!document.querySelector('.module-screen').hidden};})()`);
+   assert.equal(state.page,id);assert.equal(state.workspace,['filter','trim'].includes(id));assert.equal(state.placeholder,['color','edit'].includes(id));
+   await run('homeNavigation.openHome()');
+  }
+  window.show();await new Promise(r=>setTimeout(r,300));
+  const output=path.join(testRoot,'test-output');await fs.mkdir(output,{recursive:true});
+  await fs.writeFile(path.join(output,'home-screen.png'),(await window.webContents.capturePage()).toPNG());
+  console.log('Home navigation checks passed');return;
+ }
+ await window.webContents.executeJavaScript("window.homeNavigation.openModule('filter')");
  const folder=process.argv.find(arg=>arg.startsWith('--test-folder='))?.slice('--test-folder='.length);if(!folder)throw Error('Missing --test-folder');
  const output=path.join(testRoot,'test-output');await fs.mkdir(output,{recursive:true});
  const errors=[];window.webContents.on('console-message',details=>{if(details.level==='error')errors.push(details.message);});
  const started=Date.now();const dialogApi=require('electron').dialog;const open=dialogApi.showOpenDialog;let result;dialogApi.showOpenDialog=async()=>({canceled:false,filePaths:[folder]});try{result=await window.webContents.executeJavaScript('window.desktop.openFolder()');}finally{dialogApi.showOpenDialog=open;}const scanMs=Date.now()-started;assert(result.items.length>0);
  await window.webContents.executeJavaScript(`desktopImport(()=>Promise.resolve(${JSON.stringify(result)}))`);
+ await window.webContents.executeJavaScript("window.homeNavigation?.openModule('filter')");
+ if(process.argv.includes('--quick-playback-only')){console.log(JSON.stringify(await require('./quick-playback-check.cjs')({window,output})));return;}
+ if(process.argv.includes('--toolbar-only')){console.log(JSON.stringify(await require('./annotated-ui-check.cjs')({window,output})));return;}
+ if(process.argv.includes('--alignment-only')){console.log(JSON.stringify(await require('./alignment-check.cjs')({window,output})));return;}
+ if(process.argv.includes('--drawer-motion-only')){console.log(JSON.stringify(await require('./drawer-motion-check.cjs')({window,output})));return;}
  if(process.argv.includes('--playback-only')){console.log(JSON.stringify(await require('./playback-check.cjs')({window,output})));return;}
  if(process.argv.includes('--optimization-only')){console.log(JSON.stringify(await require('./optimization-check.cjs')({window,output})));return;}
  if(process.argv.includes('--photo-export-only')){console.log(JSON.stringify(await require('./photo-export-check.cjs')({window,output})));return;}

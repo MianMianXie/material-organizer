@@ -32,8 +32,7 @@ module.exports=async({window,output})=>{
    const current=toggle.getBoundingClientRect();
    drift=Math.max(drift,Math.abs(current.x-before.x),Math.abs(current.y-before.y));
   }
-  if(bar.hidden||rejectDrawer.state().selected.length!==2)throw Error('Drawer selection capsule did not expand in place');
-  const toolbar=pill.getBoundingClientRect(),heading=document.querySelector('.drawer-heading').getBoundingClientRect();if(toolbar.top<heading.bottom)throw Error('Selection toolbar covers drawer heading');
+  if(bar.hidden||pill.getBoundingClientRect().width<=collapsed||drift>=1||rejectDrawer.state().selected.length!==2)throw Error('Drawer selection capsule did not expand in place');
   document.querySelector('.drawer-list').click();
   if(!bar.hidden||rejectDrawer.state().multi||rejectDrawer.state().selected.length)throw Error('Blank click did not end drawer selection');
  })()`);await fs.writeFile(path.join(output,'reject-drawer.png'),(await window.webContents.capturePage()).toPNG());return {...landing,...result};

@@ -5,7 +5,7 @@ module.exports=async({window})=>{
  const geometry=[];
  for(const width of [1000,1450]){
   window.setSize(width,700);await new Promise(r=>setTimeout(r,300));
-  geometry.push(await js(`(()=>{beginBatch();const bar=$('batchSelectionBar').closest('.batch-pill').getBoundingClientRect(),filter=$('statusFilter').getBoundingClientRect();if(bar.top<filter.bottom)throw Error('Toolbar covers filters');endBatch();quickReview.open();return {width:innerWidth,body:document.body.scrollWidth,preview:$('preview').getBoundingClientRect().height,bottom:document.querySelector('.app-bottom').getBoundingClientRect().bottom};})()`));
+  geometry.push(await js(`(()=>{beginBatch();const bar=$('batchSelectionBar').closest('.batch-pill').getBoundingClientRect(),filter=$('statusFilter').getBoundingClientRect();if(Math.abs(bar.top-filter.top)>4)throw Error('Capsule left the original row');endBatch();quickReview.open();return {width:innerWidth,body:document.body.scrollWidth,preview:$('preview').getBoundingClientRect().height,bottom:document.querySelector('.app-bottom').getBoundingClientRect().bottom};})()`));
   await js('quickReview.close()');
  }
  for(const g of geometry){assert(g.body<=g.width);assert(g.preview>140);assert(g.bottom<=700);}

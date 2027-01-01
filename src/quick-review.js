@@ -3,15 +3,16 @@
 // stable when decisions change the active library filter.
 window.quickReview=(()=>{
  let animations=[],transitioning=false,gesture=null,transitionId=0,rightPress=null;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=window.appMotion.reduced;
  let active=false,queue=[],position=0,history=[],previousView=null,wheelTotal=0,lastWheel=0;
  let reviewMuted=true,reviewVolume=1,audioVideo=null;
  function rememberAudio(video){reviewMuted=video.muted;reviewVolume=video.volume;}
  const entry=document.createElement('button');entry.id='quickReviewButton';entry.innerHTML='<span>快速筛选</span>';entry.title='按当前文件夹、搜索和筛选范围开始';
  document.querySelector('.library-tools .top-actions').insertBefore(entry,$('batchButton'));
  const bar=document.createElement('div');bar.className='quick-review-bar';bar.hidden=true;
- bar.innerHTML='<strong>快速筛选</strong><span id="quickReviewProgress"></span><span id="quickReviewStatus" class="quick-review-status" hidden></span><span class="quick-review-help">空格下一项 · 滚轮切换 · Q / 左键保留 · W / 右键待删</span><button id="quickReviewUndo" disabled>撤销上次标记</button><button id="quickReviewExit">退出快速筛选</button>';
+ bar.innerHTML='<strong>快速筛选</strong><span id="quickReviewProgress"></span><span id="quickReviewStatus" class="quick-review-status" hidden></span><span class="quick-review-help">空格播放 / 暂停 · 滚轮切换 · Q / 左键保留 · W / 右键待删</span><button id="quickReviewUndo" disabled>撤销上次标记</button><button id="quickReviewExit">退出快速筛选</button>';
  const inspector=document.querySelector('.inspector');
+ const player=createReviewPlayer({stage:document.querySelector('.preview-stage'),tools:$('videoTools'),isActive:()=>active});
  const rejectHost=document.createElement('div');rejectHost.className='quick-review-reject-host panel';rejectHost.hidden=true;
  inspector.before(rejectHost);
  inspector.prepend(bar);
@@ -43,7 +44,7 @@ window.quickReview=(()=>{
   else{updateSelectionUi();renderPreview();$('preview').innerHTML='<div class="empty-preview"><strong>本轮已浏览完</strong><p>可返回上一项，或退出快速筛选</p></div>';}
   $('quickReviewProgress').textContent=item?`${position+1} / ${queue.length}`:`${queue.length} / ${queue.length} · 已浏览完`;
   $('quickReviewUndo').disabled=!history.length;
-  $('prevButton').disabled=position===0;$('nextButton').disabled=position>=queue.length;warmNext();
+  $('prevButton').disabled=position===0;$('nextButton').disabled=position>=queue.length;player.sync();warmNext();
  }
  function stopTransition(){
   transitionId++;for(const animation of animations)animation.cancel();animations=[];transitioning=false;
@@ -81,13 +82,13 @@ window.quickReview=(()=>{
   queue=filtered().map(i=>i.id);
   if(!queue.length){libraryView=previousView.view;activeFolderId=previousView.folder;render();toast('当前范围没有可筛选的素材');return;}
   position=Math.max(0,queue.indexOf(selectedId));history=[];endBatch();rejectDrawer.close();
-  active=true;feedback.hidden=true;$('statusButtons').querySelector('[data-status=keep]').innerHTML='✓ 保留 <kbd>Q · 左键</kbd>';$('statusButtons').querySelector('[data-status=reject]').innerHTML='← 待删 <kbd>W · 右键</kbd>';document.body.classList.add('quick-review');bar.hidden=false;entry.hidden=true;
+  active=true;player.enter();feedback.hidden=true;$('statusButtons').querySelector('[data-status=keep]').innerHTML='✓ 保留 <kbd>Q · 左键</kbd>';$('statusButtons').querySelector('[data-status=reject]').innerHTML='← 待删 <kbd>W · 右键</kbd>';document.body.classList.add('quick-review');bar.hidden=false;entry.hidden=true;
   rejectHost.hidden=false;rejectDrawer.setHost(rejectHost);rejectDrawer.render();
   paneController.setInteraction(true);wheelTotal=0;lastWheel=0;show();$('quickReviewExit').focus();
  }
  function close(){
   if(active&&audioVideo?.isConnected)rememberAudio(audioVideo);
-  if(!active)return;stopTransition();gesture=null;rightPress=null;feedback.hidden=true;active=false;$('statusButtons').querySelector('[data-status=keep]').innerHTML='保留 <kbd>Q</kbd>';$('statusButtons').querySelector('[data-status=reject]').innerHTML='排除 <kbd>W</kbd>';bar.hidden=true;entry.hidden=false;document.body.classList.remove('quick-review');
+  if(!active)return;stopTransition();gesture=null;rightPress=null;feedback.hidden=true;player.leave();active=false;$('statusButtons').querySelector('[data-status=keep]').innerHTML='保留 <kbd>Q</kbd>';$('statusButtons').querySelector('[data-status=reject]').innerHTML='排除 <kbd>W</kbd>';bar.hidden=true;entry.hidden=false;document.body.classList.remove('quick-review');
   rejectDrawer.setHost(document.querySelector('.library'));
   rejectHost.hidden=true;
   libraryView=previousView.view;activeFolderId=previousView.folder;paneController.setInteraction(false);render();renderPreview();entry.focus();
@@ -132,8 +133,10 @@ window.quickReview=(()=>{
  },true);
  // Window capture runs before the normal player's document-level Space handler.
  window.addEventListener('keydown',event=>{
-  if(!active||/INPUT|SELECT|TEXTAREA/.test(event.target.tagName)||event.target.isContentEditable||document.querySelector('dialog[open]'))return;
+  if(!active||(/INPUT|SELECT|TEXTAREA/.test(event.target.tagName)&&!event.target.matches('input[type=range]'))||event.target.isContentEditable||document.querySelector('dialog[open]'))return;
   if(event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.target.matches('input[type=range]')&&event.key!==' ')return;
+  if(event.target.closest('#videoTools')){const controlKey=event.key.toLowerCase();if(['arrowleft','arrowright','home','end'].includes(controlKey)&&event.target.closest('[role=slider]'))return;if(controlKey===' '){event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)togglePlayback();return;}}
   const key=event.key.toLowerCase();if(![' ','arrowdown','arrowup','arrowleft','arrowright','q','w','delete','escape'].includes(key))return;
   if(rejectDrawer.isOpen()){
    if(key==='escape'||(key==='delete'&&rejectDrawer.state().selected.length))return;
@@ -142,6 +145,7 @@ window.quickReview=(()=>{
    return;
   }
   event.preventDefault();event.stopImmediatePropagation();if(event.repeat)return;
+  if(key===' '){if(!transitioning)togglePlayback();return;}
   if(key==='escape')close();else if(key==='q')decide('keep');else if(key==='w'||key==='delete')decide('reject');else move(['arrowup','arrowleft'].includes(key)?-1:1);
  },true);
  $('preview').addEventListener('wheel',event=>{
@@ -153,14 +157,15 @@ window.quickReview=(()=>{
  },{passive:false});
  $('preview').addEventListener('dragstart',event=>{if(active)event.preventDefault();});
  $('preview').addEventListener('pointerdown',event=>{
-  if(!active||!event.isPrimary)return;
+  if(!active||!event.isPrimary||player.blocksDecision())return;
   if(event.button===2){rightPress=transitioning?null:{id:selectedId};return;}
   if(transitioning||event.button!==0)return;
   const bounds=$('preview').getBoundingClientRect();
-  if($('preview').querySelector('video')&&event.clientY>bounds.bottom-70)return;
+  if($('preview').querySelector('video')?.controls&&event.clientY>bounds.bottom-70)return;
   gesture={id:event.pointerId,itemId:selectedId,x:event.clientX,y:event.clientY};
  });
  $('preview').addEventListener('pointerup',event=>{
+  if(player.blocksDecision()){gesture=null;return;}
   if(!gesture||gesture.id!==event.pointerId)return;
   if(gesture.itemId!==selectedId){gesture=null;return;}
   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;gesture=null;
@@ -170,8 +175,9 @@ window.quickReview=(()=>{
  });
  $('preview').addEventListener('contextmenu',event=>{
   if(!active)return;
+  if(player.blocksDecision()){event.preventDefault();rightPress=null;return;}
   const bounds=$('preview').getBoundingClientRect();
-  if($('preview').querySelector('video')&&event.clientY>bounds.bottom-70)return;
+  if($('preview').querySelector('video')?.controls&&event.clientY>bounds.bottom-70)return;
   event.preventDefault();event.stopPropagation();gesture=null;
   const press=rightPress;rightPress=null;if(press?.id===selectedId)decide('reject');
  });

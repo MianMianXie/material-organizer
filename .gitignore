@@ -27,3 +27,6 @@ downloads/
 .env.*
 !.env.example
 新建文件夹/
+
+# Local design review captures
+.taste-skill/

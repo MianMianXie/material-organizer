@@ -2,9 +2,9 @@
 // All edits here describe source times. Export mode remains an explicit choice.
 window.createTimeline = function createTimeline({container,getItem,onChange,onSeek,onEdit,onInteraction}) {
  const root=document.createElement('section');root.className='timeline';root.setAttribute('aria-label','视频播放与裁切时间轴');
- root.innerHTML='<div class="timeline-heading"><span>播放 / 裁切 <span id="timelineClock">00:00.0</span></span><span class="timeline-help">点击刻度跳转 · 拖动播放头定位 · 拖动空白处选段</span><button type="button" class="text-button" id="newTimelineSegment">新片段</button></div><div class="timeline-ruler" id="timelineRuler" role="slider" tabindex="0" aria-label="播放位置" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div><div class="timeline-track" id="timelineTrack"><div class="timeline-empty">拖动选择要保留的部分</div><div class="timeline-bands"></div><div class="timeline-draft" hidden></div><div class="timeline-playhead" role="slider" tabindex="0" aria-label="播放位置" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div></div>';
+ root.innerHTML='<div class="timeline-heading"><span><span class="timeline-label">播放 / 裁切</span> <span id="timelineClock">00:00.0</span></span><span class="timeline-help">点击刻度跳转 · 拖动播放头定位 · 拖动空白处选段</span><button type="button" class="text-button" id="newTimelineSegment">新片段</button></div><div class="timeline-ruler" id="timelineRuler" role="slider" tabindex="0" aria-label="播放位置" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div><div class="timeline-track" id="timelineTrack"><div class="timeline-empty">拖动选择要保留的部分</div><div class="timeline-progress"></div><div class="timeline-bands"></div><div class="timeline-draft" hidden></div><div class="timeline-playhead" role="slider" tabindex="0" aria-label="播放位置" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div></div>';
  container.prepend(root);
- const ruler=root.querySelector('.timeline-ruler'),track=root.querySelector('.timeline-track'),bands=root.querySelector('.timeline-bands'),draft=root.querySelector('.timeline-draft'),head=root.querySelector('.timeline-playhead'),clock=root.querySelector('#timelineClock');
+ const ruler=root.querySelector('.timeline-ruler'),track=root.querySelector('.timeline-track'),bands=root.querySelector('.timeline-bands'),draft=root.querySelector('.timeline-draft'),head=root.querySelector('.timeline-playhead'),fill=root.querySelector('.timeline-progress'),clock=root.querySelector('#timelineClock');
  let active=null,sourceId=null,gesture=null,current=0,rows=1,lastDuration=-1,history=[];
  const item=()=>getItem();const duration=()=>Number.isFinite(item()?.duration)?Math.max(0,item().duration):0;
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -28,8 +28,9 @@ window.createTimeline = function createTimeline({container,getItem,onChange,onSe
   if(lastDuration!==d){lastDuration=d;ruler.setAttribute('aria-valuemax',d);ruler.innerHTML=Array.from({length:7},(_,n)=>`<span style="left:${n/6*100}%">${format(d*n/6)}</span>`).join('');}
   updatePlayhead(current);
  }
- function updatePlayhead(seconds){current=clamp(Number(seconds)||0,0,duration());clock.textContent=format(current)+' / '+format(duration());head.style.left=(duration()?current/duration()*100:0)+'%';ruler.setAttribute('aria-valuenow',current);head.setAttribute('aria-valuemax',duration());head.setAttribute('aria-valuenow',current);head.setAttribute('aria-valuetext',format(current)+' / '+format(duration()));}
+ function updatePlayhead(seconds){current=clamp(Number(seconds)||0,0,duration());clock.textContent=format(current)+' / '+format(duration());head.style.left=(duration()?current/duration()*100:0)+'%';fill.style.transform='scaleX('+(duration()?current/duration():0)+')';ruler.setAttribute('aria-valuenow',current);head.setAttribute('aria-valuemax',duration());head.setAttribute('aria-valuenow',current);head.setAttribute('aria-valuetext',format(current)+' / '+format(duration()));}
  function begin(event){
+  if(root.classList.contains('playback-only'))return;
   if(event.button!==0||!duration())return;event.preventDefault();
   const block=event.target.closest('.timeline-band'),edge=event.target.closest('[data-edge]')?.dataset.edge;
   if(block){active=Number(block.dataset.index);onEdit(item().segments[active],active);}
@@ -67,15 +68,17 @@ window.createTimeline = function createTimeline({container,getItem,onChange,onSe
   paint();onInteraction(false);
  }
  track.addEventListener('pointerdown',begin);track.addEventListener('pointermove',move);track.addEventListener('pointerup',event=>finish(event));track.addEventListener('pointercancel',event=>finish(event,true));track.addEventListener('lostpointercapture',event=>{if(gesture)finish(event,true);});
+ const seekBounds=()=>root.classList.contains('playback-only')?track.getBoundingClientRect():ruler.getBoundingClientRect();
  let seeking=false,seekPointer=null;
- for(const surface of [ruler,head]){
-  surface.onpointerdown=event=>{if(!duration()||event.button!==0)return;event.preventDefault();event.stopPropagation();seeking=true;seekPointer=event.pointerId;surface.setPointerCapture(event.pointerId);onInteraction(true);onSeek(at(event.clientX,ruler.getBoundingClientRect()));};
-  surface.onpointermove=event=>{if(seeking&&event.pointerId===seekPointer)onSeek(at(event.clientX,ruler.getBoundingClientRect()));};
+ for(const surface of [ruler,head,track]){
+  surface.onpointerdown=event=>{if(surface===track&&!root.classList.contains('playback-only'))return;if(!duration()||event.button!==0)return;event.preventDefault();event.stopPropagation();seeking=true;root.classList.add('seeking');seekPointer=event.pointerId;surface.setPointerCapture(event.pointerId);onInteraction(true);onSeek(at(event.clientX,seekBounds()));};
+  surface.onpointermove=event=>{if(seeking&&event.pointerId===seekPointer)onSeek(at(event.clientX,seekBounds()));};
   surface.onpointerup=surface.onlostpointercapture=surface.onpointercancel=()=>{if(seeking)stopSeek();};
   surface.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();event.stopPropagation();const step=event.shiftKey?1:.1;onSeek(event.key==='Home'?0:event.key==='End'?duration():current+(event.key==='ArrowLeft'?-step:step));}};
  }
- const stopSeek=()=>{seeking=false;seekPointer=null;onInteraction(false);};
+ const stopSeek=()=>{root.classList.remove('seeking');seeking=false;seekPointer=null;onInteraction(false);};
  track.onkeydown=event=>{
+  if(root.classList.contains('playback-only')){ruler.onkeydown(event);return;}
   const block=event.target.closest('.timeline-band');if(!block)return;const index=Number(block.dataset.index),segment=item()?.segments[index];if(!segment)return;
   if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();setActive(index,true);return;}
   if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();event.stopPropagation();const before=snapshot(),step=(event.shiftKey?1:.1)*(event.key==='ArrowLeft'?-1:1),edge=event.target.dataset.edge,d=duration(),minimum=Math.min(.04,d);if(edge==='start')segment.start=clamp(segment.start+step,0,segment.end-minimum);else if(edge==='end')segment.end=clamp(segment.end+step,segment.start+minimum,d);else{const length=segment.end-segment.start;segment.start=clamp(segment.start+step,0,d-length);segment.end=segment.start+length;}remember(before);setActive(index);onChange();queueMicrotask(()=>root.querySelector(`[data-index="${index}"] ${edge?'.'+edge:'.start'}`)?.focus());}

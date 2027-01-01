@@ -20,9 +20,9 @@ window.createMarquee=function({element,getRects,getHits,getSelected,onStart,onSe
  return {isDragging:()=>!!gesture?.active,cancel:()=>finish(true)};
 };
 window.createCoverHover=function(){
- const motions=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');let raf=0,last=null,suspended=false;
+ const motions=new Map(),reduced=window.appMotion.reduced;let raf=0,last=null,suspended=false;
  function tick(time){raf=0;const dt=last===null?0:(time-last)/1000;last=time;let active=false;for(const [img,motion]of motions){if(!img.isConnected){motions.delete(img);continue;}motion.advance(dt);img.style.transform=`scale(${motion.position.toFixed(5)})`;active=active||motion.active;if(!motion.active&&motion.target===1){img.style.transform='';img.style.willChange='';motions.delete(img);}}if(active)raf=requestAnimationFrame(tick);else last=null;}
- function target(tile,value){const img=tile?.querySelector('.folder-cover')||tile?.querySelector('img');if(!img)return;let motion=motions.get(img);if(!motion){motion=new DampedMotion(1,{duration:.5,bounce:.16,positionEpsilon:.0001,velocityEpsilon:.001});motions.set(img,motion);}motion.targetTo(value);img.style.willChange='transform';if(!raf){last=null;raf=requestAnimationFrame(tick);}}
+ function target(tile,value){const img=tile?.querySelector('.folder-cover')||tile?.querySelector('img');if(!img)return;let motion=motions.get(img);if(!motion){if(value===1)return;motion=new DampedMotion(1,{duration:.24,bounce:.16,positionEpsilon:.0001,velocityEpsilon:.001});motions.set(img,motion);}if(motion.target===value)return;motion.targetTo(value);img.style.willChange='transform';if(!raf){last=null;raf=requestAnimationFrame(tick);}}
  document.addEventListener('pointerover',event=>{const tile=event.target.closest('.card,.folder-card,.drawer-item');if(!tile||tile.contains(event.relatedTarget)||suspended||reduced.matches)return;target(tile,1.045);});
  document.addEventListener('pointerout',event=>{const tile=event.target.closest('.card,.folder-card,.drawer-item');if(tile&&!tile.contains(event.relatedTarget))target(tile,1);});
  return {suspend(value){suspended=value;if(value){for(const motion of motions.values())motion.targetTo(1);if(motions.size&&!raf){last=null;raf=requestAnimationFrame(tick);}}},state:()=>[...motions.values()].map(m=>({position:m.position,velocity:m.velocity,target:m.target}))};

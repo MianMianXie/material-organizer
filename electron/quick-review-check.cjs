@@ -16,10 +16,10 @@ module.exports=async({window,output})=>{
  const key=async keyCode=>{
   await idle();
   window.webContents.sendInputEvent({type:'keyDown',keyCode});window.webContents.sendInputEvent({type:'keyUp',keyCode});await wait(90);
-  if(['Space','Up','Q','W'].includes(keyCode)&&!await js("matchMedia('(prefers-reduced-motion: reduce)').matches")){
+  if(['Down','Up','Q','W'].includes(keyCode)&&!await js("matchMedia('(prefers-reduced-motion: reduce)').matches")){
    const point=await js("(()=>{const node=$('preview').querySelector('.quick-review-snapshot');if(!node)return null;const animation=node.getAnimations()[0];if(!animation)return null;const frames=animation.effect.getKeyframes();const m=new DOMMatrix(frames.at(-1).transform);return {x:m.m41,y:m.m42,label:node.textContent};})()");
    assert(point,'Transition snapshot must remain visible');
-   if(keyCode==='Space')assert(point.y<0);if(keyCode==='Up')assert(point.y>0);if(keyCode==='Q'){assert(point.x>0);assert(point.label.includes('已保留'));}
+   if(keyCode==='Down')assert(point.y<0);if(keyCode==='Up')assert(point.y>0);if(keyCode==='Q'){assert(point.x>0);assert(point.label.includes('已保留'));}
    if(keyCode==='W'){assert(point.x<0);assert(point.label.includes('待删暂存'));}
    motion.push(keyCode);
   }
@@ -29,7 +29,7 @@ module.exports=async({window,output})=>{
   }
   await wait(370);await idle();
  };
- await key('Space');assert.notEqual(await js('selectedId'),first);
+ await key('Down');assert.notEqual(await js('selectedId'),first);
  await key('Up');assert.equal(await js('selectedId'),first);
  await key('Q');assert(await js("document.querySelector('.quick-review-feedback').textContent.includes('已保留')"));assert.equal(await js(`items.find(i=>i.id===${JSON.stringify(first)}).status`),'keep');assert.notEqual(await js('selectedId'),first);
  await js("$('quickReviewUndo').click()");await wait(450);await idle();assert.equal(await js('selectedId'),first);
@@ -99,6 +99,6 @@ module.exports=async({window,output})=>{
   quickReview.close();
  })()`);
 
- return {libraryEntry:true,distinctDecisionFeedback:true,rapidDecisionGuard:true,mouseLeftKeep:true,mouseRightDiscard:true,deleteKeyDiscards:true,noPendingAction:true,animatedDirections:motion,spaceNext:true,previous:true,keepAdvances:true,rejectAdvances:true,undo:true,wheelNavigation:true,escapeExit:true};
+ return {libraryEntry:true,distinctDecisionFeedback:true,rapidDecisionGuard:true,mouseLeftKeep:true,mouseRightDiscard:true,deleteKeyDiscards:true,noPendingAction:true,animatedDirections:motion,arrowNext:true,previous:true,keepAdvances:true,rejectAdvances:true,undo:true,wheelNavigation:true,escapeExit:true};
 };
 

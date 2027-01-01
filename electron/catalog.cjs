@@ -6,7 +6,8 @@ const IMAGES = new Set(['.jpg','.jpeg','.png','.webp','.gif','.bmp','.avif','.he
 const VIDEOS = new Set(['.mp4','.mov','.m4v','.mkv','.avi','.webm','.mts','.m2ts']);
 const extension = file => path.extname(file).toLowerCase();
 const supported = file => RAW.has(extension(file)) || IMAGES.has(extension(file)) || VIDEOS.has(extension(file));
-async function scan(paths) {
+const folderId=directory=>'folder-'+crypto.createHash('sha256').update(directory.toLowerCase()).digest('hex').slice(0,20);
+async function scan(paths,{restoreRecords}={}) {
  const files = new Map(), directories=new Set(), warnings = [], visited=new Set();
  const pending = [...paths];
  while(pending.length) {
@@ -17,6 +18,8 @@ async function scan(paths) {
    if(stat.isSymbolicLink()) continue;
    if(stat.isDirectory()) {
     directories.add(file);
+    // Keep the removed folder's record for undo/reimport, but never discover new children through it.
+    if(restoreRecords?.[folderId(file)]?.removed)continue;
     const entries = await fs.readdir(file,{withFileTypes:true});
     for(const entry of entries) if(!entry.isSymbolicLink()) pending.push(path.join(file,entry.name));
    } else if(stat.isFile() && supported(file)) {
@@ -52,4 +55,4 @@ function cleanRecord(record) {
  if(Array.isArray(record.clips))clean.clips=record.clips.filter(c=>c&&typeof c.id==='string'&&c.id.length<=180&&Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.start>=0&&c.end>c.start).slice(0,500).map(c=>({id:c.id,start:c.start,end:c.end,status:['keep','pending','reject'].includes(c.status)?c.status:'pending',...(c.removed===true?{removed:true}:{}),segments:cleanRecord({status:'pending',segments:c.segments}).segments}));
  return clean;
 }
-module.exports={scan,groupFiles,cleanRecord,supported};
+module.exports={folderId,scan,groupFiles,cleanRecord,supported};

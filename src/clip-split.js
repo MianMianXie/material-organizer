@@ -1,7 +1,7 @@
 'use strict';
 window.clipSplit=(()=>{
  let animations=[],overlay=null,serial=0;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=window.appMotion.reduced;
  function cancel(){
   serial++;for(const animation of animations)animation.cancel();animations=[];
   if(overlay){overlay.remove();overlay=null;paneController.setInteraction(false);}

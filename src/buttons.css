@@ -85,7 +85,7 @@ button.primary:active,#folderButton:active,#confirmSegments:active{background:#b
 .quick-review .inspector{height:100%;width:100%;padding:0 20px}
 .quick-review-bar{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #34373e;font-size:12px;flex:none}
 .quick-review-help{color:#939aa7;margin-right:auto;font-size:11px}
-.quick-review #videoTools,.quick-review .timeline,.quick-review #sourceButton,.quick-review #exitEditingButton{display:none!important}
+.quick-review #sourceButton,.quick-review #exitEditingButton{display:none!important}
 .quick-review .inspector .selection-head{min-height:0;padding:10px 2px}
 .quick-review .inspector .selection-controls{gap:16px}
 .quick-review .inspector .segmented button{min-width:110px;padding:13px 20px;font-size:14px}
@@ -206,7 +206,7 @@ button.primary:active,#folderButton:active,#confirmSegments:active{background:#b
 .library-tools.batch-selecting .library-filter-row>#statusFilter{display:block}
 .library-tools.batch-selecting .library-filter-row>.counts{display:inline}
 .library-tools.batch-selecting .library-filter-row{width:auto;margin-left:auto}
-@media(prefers-reduced-motion:reduce){.batch-pill-slot .batch-pill{transition:none}}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion="full"]) .batch-pill-slot .batch-pill{transition:none}}
 .batch-pill-slot .batch-pill>#batchSelectToggle{position:absolute;right:1px;top:1px;margin:0}
 .batch-pill-slot .batch-pill #batchSelectionBar{margin-right:42px}
 .library-content{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
@@ -252,23 +252,23 @@ button.primary:active,#folderButton:active,#confirmSegments:active{background:#b
 .drawer-peek-button:focus-visible{outline-offset:-2px}
 .quick-review .workspace{display:flex;gap:8px}
 .quick-review .inspector{position:relative;flex:1;min-width:0;width:auto}
-.quick-review-reject-host{position:relative;flex:none;width:24px;transition:width 280ms cubic-bezier(.2,.75,.2,1)}
+.quick-review-reject-host{position:relative;flex:none;width:24px;transition:none}
 .quick-review-reject-host .reject-drawer{box-shadow:none}
-.quick-review-reject-host .reject-drawer header{flex-wrap:wrap}
-.quick-review-reject-host .reject-drawer header .batch-pill-slot{order:3;width:100%}
-.quick-review-reject-host .reject-drawer header .batch-pill{width:100%!important}
+
+
+
 .quick-review-reject-host .drawer-shade{display:none}
-@media(prefers-reduced-motion:reduce){.quick-review-reject-host{transition:none}}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion="full"]) .quick-review-reject-host{transition:none}}
 .quick-review-status{flex:none;padding:3px 8px;border-radius:5px;background:#333b47;color:#d3dce8;white-space:nowrap}
 .quick-review-status[data-review-status="keep"]{background:#294738;color:#cef1dd}
 .quick-review-status[data-review-status="reject"]{background:#472c35;color:#ffd1d8}
 /* Reserve space for selection actions instead of covering adjacent filters. */
-.library-tools.batch-selecting .library-filter-row{flex-wrap:wrap;width:100%;margin-left:0}
-.library-tools.batch-selecting .library-filter-row>.batch-pill-slot{order:3;flex-basis:100%;width:100%}
-.library-tools.batch-selecting .batch-pill-slot .batch-pill{position:relative;width:100%!important;max-width:100%}
-.reject-drawer header{flex-wrap:wrap}
-.reject-drawer header .batch-pill-slot{order:3;width:100%}
-.reject-drawer header .batch-pill{position:relative;width:100%!important;max-width:100%}
+
+
+
+
+
+
 .quick-review-bar{flex-wrap:wrap;gap:8px 12px}
 .quick-review-help{flex:1 1 220px;line-height:1.6}
 .quick-review .inspector .selection-controls{flex-wrap:wrap}
@@ -281,3 +281,6 @@ button.primary:active,#folderButton:active,#confirmSegments:active{background:#b
 .timeline-playhead::before{left:1px;border-top-color:#bdd7f5}
 .timeline-playhead:focus-visible{outline:2px solid #bdd7f5;outline-offset:-1px}
 .inspector .mark-row #videoVolume{width:72px;padding:0;accent-color:#a2b7d5;cursor:pointer}
+
+.quick-review .inspector,.quick-review-reject-host{contain:layout paint}
+
